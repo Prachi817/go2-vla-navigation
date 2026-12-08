@@ -1008,6 +1008,27 @@ Needs the VLM server running. Each try is saved in `eval_results/try/`
 (episode file, settings, log); results and videos go to
 `eval_results/go2_matterport_vision_loco_2024-09-25_23-22-02_try/`.
 
+**Tries on route D (2026-12-08)**, raw data in
+[`results/tries/`](results/tries/). Benchmark original: "Walk straight
+past the table and turn right to go between the kitchen counters and walk
+straight past the refrigerator into the pantry and stop halfway between
+the two shelves on the right."
+
+| Try | Instruction | Controller | Result | Final / closest distance | Walked |
+|---|---|---|---|---|---|
+| 1 | "Go to the pantry and stop between the two shelves on the right." | no | never reached the goal area, never stopped | 3.58 / 3.55 m | 11.8 m |
+| 2 | "Go past the dining table and turn right between the kitchen counters. Walk into the pantry and stop between the two shelves on the right." | no | reached the goal area, never stopped | 2.56 / 2.45 m | 16.4 m |
+| 3 | same as 2 | `prob` + 25 cm steps | same as 2 (identical decisions) | 2.56 / 2.45 m | 16.4 m |
+
+- **Naming the destination and stopping point is not enough:** try 1
+  turned on the spot for about 10 decisions (searching) and never found
+  the route. Adding the route ("past the dining table, turn right between
+  the kitchen counters") got NaVILA to the goal area in try 2.
+- **It still didn't stop:** in tries 2 and 3 NaVILA's stop probability
+  never exceeded 0.0003, even inside the goal area, so the controller's
+  0.3 threshold correctly never triggered. The controller can only help
+  when NaVILA is at least partly confident it has arrived.
+
 ## Known caveats
 
 - **8-bit, not fp16.** The NaVILA paper's numbers use full precision.
