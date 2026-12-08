@@ -18,10 +18,14 @@ RTX A4500 (20 GB) shared with Isaac Sim.
 - **8-bit is not the main cause**: fp16 makes the same decision as 8-bit
   96.8% of the time on identical inputs (see
   [8-bit vs fp16 test](#8-bit-vs-fp16-test)).
-- **Built, not yet run on the lab machine:** the
-  [stop-aware controller](#stop-aware-controller) with its offline
-  stop-check test, and [custom instructions](#custom-instructions) on 5
-  benchmark routes.
+- **Stop-aware controller:** NaVILA's own stop probability is a real
+  signal for "at the goal", but a simple threshold on it does not
+  measurably raise success: 49% vs 48% for plain NaVILA on the same 100
+  episodes under the same setup (see
+  [Stop-aware controller](#stop-aware-controller)).
+- **Custom instructions:** short everyday wording does worse than the
+  benchmark's detailed wording (25% vs 67%), mostly by never stopping
+  (see [Custom instructions](#custom-instructions)).
 
 **Closes Task 2's open item**: the Task 2 README couldn't confirm that
 simulated *sensors* were exercised (the planner demo only proved control).
@@ -847,46 +851,65 @@ baseline on the same list (`./run_controller.sh none subset_100.txt
 --stop_rule=none`) measures run-to-run noise and logs stop probability vs
 true distance for plain NaVILA.
 
-**Results (2026-11-17/18, preliminary):** 100 episodes (`subset_100.txt`),
-run back to back on the same server. Raw data and reports in
+**Results.** Raw data and reports for `prob` and `fine` in
 [`results/controller_prob/`](results/controller_prob/) and
 [`results/controller_fine/`](results/controller_fine/).
 
-| Same 100 episodes | Success | Oracle success | SPL | Distance to goal |
+**Fair comparison: same 100 episodes (`subset_100.txt`), same code and
+setup** (`none` = plain NaVILA run through `navila_eval_stopaware.py` with
+`--stop_rule none`, 2026-11-21/22):
+
+| Same 100 episodes, same setup | Success | Oracle success | SPL | Distance to goal |
 |---|---|---|---|---|
-| Plain NaVILA (full run, Run 4) | 0.38 | 0.50 | 0.345 | 6.39 m |
-| `fine` (25 cm steps at stop prob >= 0.1) | 0.46 | 0.53 | 0.441 | 5.60 m |
-| `prob` (stop at >= 0.3, plus 25 cm steps) | **0.49** | 0.59 | 0.472 | 4.94 m |
+| Plain NaVILA (`none`) | 0.48 | 0.58 | 0.456 | 4.76 m |
+| NaVILA + controller (`prob`: stop at >= 0.3, 25 cm steps at >= 0.1) | 0.49 | 0.59 | 0.472 | 4.94 m |
 
-`prob`: 53 controller stops, 35 of them inside the 3 m goal radius (all
-35 ended as successes); 84 forward moves cut to 25 cm. `fine`: 162 moves
-cut to 25 cm.
+**The controller adds about 1 point of success, which is within
+run-to-run noise on 100 episodes.** It changes how episodes fail ("never
+reached, stopped in the wrong place" 19 -> 10) but fixes and breaks
+roughly as many as it gains.
 
-**The stop probability tracks the true distance to the goal** (from the
-`prob` run's decision logs; distance logged for analysis only):
+**Earlier numbers that should not be used as the controller's effect.**
+Before the `none` run existed, `prob` (0.49) and `fine` (0.46) were
+compared with plain NaVILA from the full run weeks earlier (0.38 on these
+100 episodes), which looked like +11 points. Re-run under the same setup,
+plain NaVILA itself scored 0.48, so almost all of that gap is drift
+between runs, not the controller. Likewise, `prob` on the full benchmark
+(1,075 of 1,077 episodes; 2 hung) scored 0.499 vs 0.344 for the full run,
+but that comparison mixes the same drift with the controller.
 
-| True distance | Decisions | Mean stop prob | >= 0.1 | >= 0.3 |
-|---|---|---|---|---|
-| < 1 m | 81 | 0.245 | 64.2% | 37.0% |
-| 1-3 m | 362 | 0.051 | 15.7% | 5.2% |
-| 3-5 m | 463 | 0.017 | 5.4% | 1.3% |
-| > 5 m | 2007 | 0.013 | 3.2% | 1.2% |
+**What does hold:**
+- **The stop probability tracks the true distance to the goal** (from the
+  `prob` run's decision logs; distance logged for analysis only):
 
-**Why the gain is not yet proven.** The baseline row comes from a
-different run (weeks earlier), and the simulator is not fully repeatable:
-- In `fine`, 44 episodes were never touched by the controller (plain
-  NaVILA throughout); 14 of them still changed outcome versus the old run
-  (9 better, 5 worse).
+  | True distance | Decisions | Mean stop prob | >= 0.1 | >= 0.3 |
+  |---|---|---|---|---|
+  | < 1 m | 81 | 0.245 | 64.2% | 37.0% |
+  | 1-3 m | 362 | 0.051 | 15.7% | 5.2% |
+  | 3-5 m | 463 | 0.017 | 5.4% | 1.3% |
+  | > 5 m | 2007 | 0.013 | 3.2% | 1.2% |
+
+- In `prob`, 35 of the 53 controller stops were inside the 3 m goal
+  radius and ended as successes; the other 18 stopped too early.
+
+**Run-to-run variation, measured along the way:**
+- Plain NaVILA on the same 100 episodes: 0.38 (full run) vs 0.48 (`none`).
+- In `fine`, 14 of the 44 episodes the controller never touched changed
+  outcome versus the full run (9 better, 5 worse).
 - `prob` vs `fine` in the 47 episodes where `prob` never forced a stop
-  (identical settings in effect): the decision sequences differed in 35
-  and the outcome in 4.
+  (identical settings in effect): different decision sequences in 35,
+  different outcome in 4.
+- Episodes 10-29 run twice weeks apart: 5/20 both times, 4 flips.
 
-The cleanest comparison available is `prob` vs `fine` (same night, only
-the stop rule differs): the stop rule fixed 5 episodes and broke 2 (+3).
-That is in the right direction but within the noise. Next: re-run plain
-NaVILA on the same 100 episodes with the same code (`./run_controller.sh
-none subset_100.txt --stop_rule=none`), and if possible use
-`subset_200.txt` for a firmer answer.
+So comparisons are only meaningful within one setup and run period, and
+small effects need many more than 100 episodes. The cause of the drift
+between the full run and later runs (eval script version, server version
+or the machine) was not isolated.
+
+**Possible next steps:** a smarter stop rule (e.g. require the stop
+probability to stay high for 2 decisions, or combine it with how far the
+robot has walked), and a same-setup comparison on `subset_200.txt` or
+the full benchmark.
 
 ## Custom instructions
 
@@ -961,7 +984,9 @@ simulated exactly: the robot would end where it was at that decision.
 
 In the "reached, never stopped" runs the stop probability did rise inside
 the goal area (episode 9: up to 0.37; route A, our wording: 0.48). This
-is in-sample and small; the 100-episode controller runs are the real test.
+is in-sample and small. The real test, the controller on 100 benchmark
+episodes against plain NaVILA under the same setup, showed only +1 point
+(see [Stop-aware controller](#stop-aware-controller)).
 
 ### Trying your own instruction
 
@@ -1025,7 +1050,9 @@ Needs the VLM server running. Each try is saved in `eval_results/try/`
       stop probability works, yes/no question dropped.
 - [x] Run the custom-instruction episodes: 12/18 benchmark wording vs
       3/12 ours.
-- [x] Run the stop-aware controller on `subset_100.txt`, versions `prob`
-      and `fine`: 0.49 and 0.46 success vs 0.38 (preliminary, see above).
-- [ ] Re-run plain NaVILA on `subset_100.txt` with the same code, for a
-      same-setup baseline (~4 h).
+- [x] Run the stop-aware controller on `subset_100.txt` (`prob`, `fine`)
+      and on the full benchmark (`prob`).
+- [x] Re-run plain NaVILA on `subset_100.txt` with the same code: 0.48 vs
+      0.49 with the controller (see [Stop-aware controller](#stop-aware-controller)).
+- [ ] Add the full-benchmark `prob` run and the `none` run to `results/`.
+- [ ] Try a smarter stop rule; same-setup comparison on more episodes.
