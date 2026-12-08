@@ -1,0 +1,8 @@
+{
+    "path_length": 11.933009440861497,
+    "distance_to_goal": 3.5348592747060263,
+    "success": 0.0,
+    "spl": 0.0,
+    "oracle_navigation_error": 0.6541212662784888,
+    "oracle_success": 1.0
+}

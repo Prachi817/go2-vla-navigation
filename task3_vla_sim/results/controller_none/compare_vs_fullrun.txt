@@ -1,0 +1,36 @@
+Run: eval_results/go2_matterport_vision_loco_2024-09-25_23-22-02_ctrl_none
+  options: --stop_rule=none
+Episodes compared: 100
+
+  metric              baseline  controller
+  success                0.380       0.480   (+0.100)
+  oracle_success         0.500       0.580   (+0.080)
+  spl                    0.345       0.456   (+0.111)
+  distance_to_goal       6.390       4.764   (-1.626)
+  path_length           10.092       9.354   (-0.739)
+
+Outcomes:                        baseline  controller
+  success                              38          48
+  reached, never stopped                9           6
+  reached, stopped outside              3           4
+  never reached, stopped wrong         19          19
+  never reached, never stopped         31          23
+
+Failure -> success: 17  [236, 306, 349, 387, 391, 440, 482, 488, 499, 761, 858, 861, 872, 1010, 1040, 1068, 1074]
+Success -> failure: 7  [255, 495, 563, 621, 664, 686, 976]
+   255: now 'never reached, stopped wrong'
+   495: now 'never reached, never stopped'
+   563: now 'never reached, never stopped'
+   621: now 'reached, never stopped'
+   664: now 'reached, never stopped'
+   686: now 'never reached, never stopped'
+   976: now 'never reached, never stopped'
+
+Controller: 3171 decisions, 0 controller stops, 0 forward moves cut to 25 cm
+
+Stop probability vs true distance to goal (analysis only):
+  distance   decisions   mean stop_prob   >=0.1    >=0.3
+  < 1 m            90            0.348    67.8%   52.2%
+  1-3 m           378            0.086    22.5%   11.4%
+  3-5 m           441            0.026     6.8%    3.2%
+  > 5 m          2262            0.014     2.9%    1.2%
