@@ -20,7 +20,9 @@ the 8-bit vs fp16 test, the offline stop-check test and the custom-instruction r
 | `custom/custom_map.json` | Custom-instruction run: which episode file is which route, wording and repeat |
 | `custom/measurements/`, `custom/decisions/` | Metrics per episode, and every decision with stop probability, position and true distance to goal |
 | `custom/compare_custom.txt` | Output of [`compare_custom.py`](../scripts/compare_custom.py) |
-| `controller_prob/`, `controller_fine/` | Stop-aware controller runs on `subset_100.txt`: measurements, per-decision logs, `compare_runs.txt` (output of [`compare_runs.py`](../scripts/compare_runs.py)), run log and options |
+| `controller_prob/` | Stop-aware controller (`--stop_rule prob --t_stop 0.3 --fine_steps`) on the full benchmark: 1,075 of 1,077 episodes (809 and 849 hung, in `hung.txt`), measurements, per-decision logs, run log. Reports from [`compare_runs.py`](../scripts/compare_runs.py): `compare_vs_none_same100.txt` (the fair comparison, vs plain NaVILA on the same 100 episodes and setup), `compare_vs_fullrun.txt` and `compare_vs_fullrun_first100.txt` (vs the older full run; mixed with run-to-run drift, not the controller's effect) |
+| `controller_none/` | Plain NaVILA re-run on `subset_100.txt` with the same code and setup as the controller runs (`--stop_rule none`): the same-setup baseline. `compare_vs_fullrun.txt` shows it scoring 0.48 vs 0.38 in the older full run |
+| `controller_fine/` | Controller with only the 25 cm steps (`--stop_rule none --fine_steps`) on `subset_100.txt`; `compare_runs.txt` is vs the older full run |
 
 Not included (kept on the lab machine, `~/go2-sim/`): the per-episode
 Isaac Sim logs, the videos (`results_backup/navila_full_20261103_1336.tar.gz`,

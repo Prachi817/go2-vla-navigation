@@ -851,9 +851,10 @@ baseline on the same list (`./run_controller.sh none subset_100.txt
 --stop_rule=none`) measures run-to-run noise and logs stop probability vs
 true distance for plain NaVILA.
 
-**Results.** Raw data and reports for `prob` and `fine` in
-[`results/controller_prob/`](results/controller_prob/) and
-[`results/controller_fine/`](results/controller_fine/).
+**Results.** Raw data and reports in
+[`results/controller_prob/`](results/controller_prob/) (full benchmark),
+[`results/controller_none/`](results/controller_none/) (same-setup plain
+NaVILA) and [`results/controller_fine/`](results/controller_fine/).
 
 **Fair comparison: same 100 episodes (`subset_100.txt`), same code and
 setup** (`none` = plain NaVILA run through `navila_eval_stopaware.py` with
@@ -1054,5 +1055,5 @@ Needs the VLM server running. Each try is saved in `eval_results/try/`
       and on the full benchmark (`prob`).
 - [x] Re-run plain NaVILA on `subset_100.txt` with the same code: 0.48 vs
       0.49 with the controller (see [Stop-aware controller](#stop-aware-controller)).
-- [ ] Add the full-benchmark `prob` run and the `none` run to `results/`.
+- [x] Add the full-benchmark `prob` run and the `none` run to `results/`.
 - [ ] Try a smarter stop rule; same-setup comparison on more episodes.
