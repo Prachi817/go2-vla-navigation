@@ -1,0 +1,9 @@
+{
+ "try": 3,
+ "base": 11,
+ "route": "D",
+ "instruction": "Go past the dining table and turn right between the kitchen counters. Walk into the pantry and stop between the two shelves on the right.",
+ "original_instruction": "Walk straight past the table and turn right to go between the kitchen counters and walk straight past the refrigerator into the pantry and stop halfway between the two shelves on the right. ",
+ "stop_rule": "prob",
+ "fine_steps": true
+}
